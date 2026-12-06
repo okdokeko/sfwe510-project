@@ -140,6 +140,19 @@ services:
         aliases:
           - "mailpit"
 
+  # Mirroring chapter 11
+  zipkin: 
+    image: openzipkin/zipkin 
+    container_name: zipkin
+    # Skipped the full ELK stack/elasticsearch due to hardware limiations
+    # My computer has 12 GB Ram and the full stack on top of the rest of the project crashes it :(
+    ports:
+      - "9411:9411"
+    networks:
+      backend:
+        aliases:
+          - "zipkin"
+
 networks:
   backend:
     driver: bridge
