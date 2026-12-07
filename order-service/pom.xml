@@ -110,7 +110,7 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-aop</artifactId>
 		</dependency>
-		
+
 		<!-- Mirroring Chapter 11 -->
 		<dependency> 
 		    <groupId> org.springframework.cloud </groupId> 
@@ -119,6 +119,12 @@
 		 <dependency>
 			<groupId>org.springframework.cloud</groupId>
 			<artifactId>spring-cloud-sleuth-zipkin</artifactId> 
+		</dependency>
+
+		<!-- For JMS -->
+		 <dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-activemq</artifactId>
 		</dependency>
 	</dependencies>
 	

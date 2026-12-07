@@ -1,5 +1,6 @@
 package com.samazon.order.service;
 
+import com.samazon.order.events.source.SimpleSourceBean;
 import com.samazon.order.model.Order;
 import com.samazon.order.model.OrderItem;
 import com.samazon.order.model.OrderStatus;
@@ -18,10 +19,12 @@ import org.springframework.web.server.ResponseStatusException;
 public class OrderService {
     private final OrderRepository repository;
     private final ProductClient productClient; // Add the actual integration
+    private final SimpleSourceBean simpleSourceBean; // For JMS integration
 
-    public OrderService(OrderRepository repository, ProductClient productClient) {
+    public OrderService(OrderRepository repository, ProductClient productClient, SimpleSourceBean simpleSourceBean) {
         this.repository = repository;
         this.productClient = productClient;
+        this.simpleSourceBean = simpleSourceBean;
     }
 
     public List<Order> getAllOrders() {
@@ -55,7 +58,12 @@ public class OrderService {
             item.setSnapshotPrice(product.getCurrentPrice());
         }
         order.setTotalPrice(calculateTotal(order));
-        return repository.save(order);
+        
+        // Add JMS integration
+        Order saved = repository.save(order);
+        simpleSourceBean.publishOrderChange("CREATED", saved);
+        
+        return saved;
     }
 
     public Order update(Long id, Order updated) {

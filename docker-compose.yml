@@ -64,6 +64,8 @@ services:
         condition: service_healthy
       eurekaserver:
         condition: service_healthy
+      activemq:
+        condition: service_started
     networks:
       - backend
   orderservice:
@@ -84,6 +86,8 @@ services:
         condition: service_healthy
       eurekaserver:
         condition: service_healthy
+      activemq:
+        condition: service_started
     networks:
       - backend
 
@@ -152,6 +156,17 @@ services:
       backend:
         aliases:
           - "zipkin"
+
+  # Switched from Kafka since its not JMS as required; tried copying the overall usage though
+  # https://www.geeksforgeeks.org/apache-kafka/difference-between-kafka-and-jms/
+  activemq:
+    image: rmohr/activemq:5.15.9
+    ports:
+      - 8161:8161
+    networks:
+      backend:
+        aliases:
+          - "activemq"
 
 networks:
   backend:
