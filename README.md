@@ -62,7 +62,7 @@ Everything goes through the gateway and use bearer token.
 ds_admin - admin123 - ADMIN - all operations
 ds_user - user123 - USER - read operations create orders, default
 
-Expected: no token 401, USER writing a product 403, ADMIN writing a product 201.
+Expected: no token 401, USER writing a product 403, ADMIN writing a product 200.
 
 ## Registration/Password reminder
 1. Use: http://keycloak:8080/auth/realms/samazon-realm/account
@@ -81,12 +81,23 @@ Eureka tracks and registers all instances.
 * Circuit breaker used on order service calls to product service.
 * Gateway retries failed requests on another instance.
 
-# Stress testing
-Run stress test:
+# JMS (ActiveMQ)
+JMS is setup on orders. When an order is received (quantity decreases) a message is logged via JMS.
+* Console: http://localhost:8161/admin (admin/admin)
+* Check logs: `docker compose logs productservice | grep Received`
+
+# Tracing (Sleuth + Zipkin)
+Trace ID carries through services and can be queried through http://localhost:9411.
+
+# Deployment (AWS EC2)
+Runs on an EC2 instance with ports exposed to local IP. Everything runs essentially the same, just ensure docker is running on the instance.
+
+# Stress testing (Apache Benchmark)
+Getsuser tokens and runs a get/post commands using Apache Benchmark to stress test.
 ```bash
-cd gatling
-docker run --rm --network host -v "$PWD":/src -v "$HOME/.m2":/root/.m2 -w /src \
-  maven:3.8-eclipse-temurin-11 mvn -q gatling:test
+echo '{"customerId":1,"items":[{"productId":1,"quantity":1}]}' > ~/order.json
+ab -l -n 3000 -c 20 -H "Authorization: Bearer $USER_T" localhost:8072/samazon/products
+ab -l -n 300 -c 5 -p order.json -T application/json -H "Authorization: Bearer $USER_T" localhost:8072/samazon/orders
 ```
 
 Check call distribution:
@@ -108,6 +119,8 @@ docker kill $(docker compose ps -q productservice | head -1)
 * 8070 - Eureka
 * 8089 - Config Server
 * 8025 - Mailpit
+* 9411 - Zipkin
+* 8161 - ActiveMQ
 
 # Endpoints
 * Orders Service - localhost:8072/samazon/orders/{ids}
