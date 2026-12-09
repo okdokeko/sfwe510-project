@@ -95,7 +95,6 @@ Runs on an EC2 instance with ports exposed to local IP. Everything runs essentia
 # Stress testing (Apache Benchmark)
 Getsuser tokens and runs a get/post commands using Apache Benchmark to stress test.
 ```bash
-echo '{"customerId":1,"items":[{"productId":1,"quantity":1}]}' > ~/order.json
 ab -l -n 3000 -c 20 -H "Authorization: Bearer $USER_T" localhost:8072/samazon/products
 ab -l -n 300 -c 5 -p order.json -T application/json -H "Authorization: Bearer $USER_T" localhost:8072/samazon/orders
 ```
